@@ -53,8 +53,11 @@ jobs:
           /tmp/gcc-arm/bin/arm-linux-androideabi-gcc --version
 
       - name: Integrate KernelSU-Next
-       run: |
-         curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/v4.1.0/kernel/setup.sh" | bash -s v4.1.0
+        run: |
+          git clone --depth=1 -b v4.1.0 https://github.com/ReSukiSU/ReSukiSU KernelSU
+          ln -sfn ../KernelSU/kernel drivers/kernelsu
+          grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
+          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
           
       - name: Build kernel
         run: |
