@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  KERNEL_DEFCONFIG: "blossom_noksu_defconfig"
+  KERNEL_DEFCONFIG: "blossom_defconfig"
   KERNEL_ARCH: "arm64"
   KBUILD_BUILD_USER: "github-actions"
   KBUILD_BUILD_HOST: "ci-server"
@@ -53,8 +53,8 @@ jobs:
           /tmp/gcc-arm/bin/arm-linux-androideabi-gcc --version
 
       - name: Integrate KernelSU-Next
-        run: |
-          curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/main/kernel/setup.sh" | bash
+       run: |
+         curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/v4.1.0/kernel/setup.sh" | bash -s v4.1.0
           
       - name: Build kernel
         run: |
