@@ -57,6 +57,7 @@ jobs:
           git clone --depth=1 -b v4.1.0 https://github.com/ReSukiSU/ReSukiSU KernelSU
           sed -i '/MODULE_IMPORT_NS/d' KernelSU/kernel/ksu.c
           grep -rl 'TWA_RESUME' KernelSU/kernel | xargs -r sed -i 's/TWA_RESUME/true/g'
+          grep -rl 'linux/pgtable.h' KernelSU/kernel | xargs -r sed -i 's|linux/pgtable.h|asm/pgtable.h|g'
           sed -i 's|#include "klog.h"|#include <linux/sched/task.h>\n#include "klog.h"|' KernelSU/kernel/allowlist.c
           ln -sfn ../KernelSU/kernel drivers/kernelsu
           grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
