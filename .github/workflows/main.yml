@@ -54,18 +54,8 @@ jobs:
 
       - name: Integrate KernelSU-Next
         run: |
-          git clone --depth=1 -b v4.1.0 https://github.com/ReSukiSU/ReSukiSU KernelSU
-          sed -i '/MODULE_IMPORT_NS/d' KernelSU/kernel/ksu.c
-          grep -rl 'TWA_RESUME' KernelSU/kernel | xargs -r sed -i 's/TWA_RESUME/true/g'
-          grep -rl 'linux/pgtable.h' KernelSU/kernel | xargs -r sed -i 's|linux/pgtable.h|asm/pgtable.h|g'
-          grep -rl 'mmap_lock' KernelSU/kernel | xargs -r sed -i 's/mmap_lock/mmap_sem/g'
-          sed -i 's/copy_from_user_nofault/copy_from_user_inatomic/' KernelSU/kernel/kernel_compat.h
-          printf '#include <linux/kernel.h>\nint ksu_observer_init(void) { return 0; }\nvoid ksu_observer_exit(void) {}\n' > KernelSU/kernel/pkg_observer.c
-          printf '#ifndef __NR_clone3\n#define __NR_clone3 435\n#endif\n' | cat - KernelSU/kernel/syscall_hook_manager.c > /tmp/shc.c && mv /tmp/shc.c KernelSU/kernel/syscall_hook_manager.c
-          sed -i 's|#include "klog.h"|#include <linux/sched/task.h>\n#include "klog.h"|' KernelSU/kernel/allowlist.c
-          ln -sfn ../KernelSU/kernel drivers/kernelsu
-          grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
-          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
+          curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/main/kernel/setup.sh" | bash
+          chmod u+x susfs.sh
           
       - name: Build kernel
         run: |
