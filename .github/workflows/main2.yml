@@ -57,6 +57,7 @@ jobs:
           grep -rl 'linux/pgtable.h' KernelSU/kernel | xargs -r sed -i 's|linux/pgtable.h|asm/pgtable.h|g'
           grep -rl 'mmap_lock' KernelSU/kernel | xargs -r sed -i 's/mmap_lock/mmap_sem/g'
           sed -i 's/copy_from_user_nofault/copy_from_user_inatomic/' KernelSU/kernel/kernel_compat.h
+          printf '#include <linux/kernel.h>\nint ksu_observer_init(void) { return 0; }\nvoid ksu_observer_exit(void) {}\n' > KernelSU/kernel/pkg_observer.c
           printf '#ifndef __NR_clone3\n#define __NR_clone3 435\n#endif\n' | cat - KernelSU/kernel/syscall_hook_manager.c > /tmp/shc.c && mv /tmp/shc.c KernelSU/kernel/syscall_hook_manager.c
           sed -i 's|#include "klog.h"|#include <linux/sched/task.h>\n#include "klog.h"|' KernelSU/kernel/allowlist.c
           ln -sfn ../KernelSU/kernel drivers/kernelsu
